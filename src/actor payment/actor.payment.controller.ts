@@ -246,6 +246,8 @@ const actorPaymentHistory = catchAsync(async (req: Request, res: Response) => {
   const year = req.query.year ? Number(req.query.year) : undefined;
 
   const filter = req.query.filter as "unpaid" | "all" | "paid";
+  const lifeTime = req.query.lifeTime === "true" ? true : false;
+  const passedAway = req.query.passedAway === "true" ? true : false;
 
   const skip = (page - 1) * limit;
 
@@ -258,6 +260,8 @@ const actorPaymentHistory = catchAsync(async (req: Request, res: Response) => {
     sortOrder,
     filter,
     year,
+    lifeTime,
+    passedAway,
   });
   sendResponse(res, {
     statusCode: 200,

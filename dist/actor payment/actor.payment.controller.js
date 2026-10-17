@@ -197,6 +197,8 @@ const actorPaymentHistory = (0, catchAsync_1.default)(async (req, res) => {
     const sortOrder = req.query.sortWith === "asc" ? 1 : -1;
     const year = req.query.year ? Number(req.query.year) : undefined;
     const filter = req.query.filter;
+    const lifeTime = req.query.lifeTime === "true" ? true : false;
+    const passedAway = req.query.passedAway === "true" ? true : false;
     const skip = (page - 1) * limit;
     const result = await actor_payment_services_1.ActorPaymentService.actorPaymentHistory({
         search,
@@ -207,6 +209,8 @@ const actorPaymentHistory = (0, catchAsync_1.default)(async (req, res) => {
         sortOrder,
         filter,
         year,
+        lifeTime,
+        passedAway,
     });
     (0, sendResponse_1.default)(res, {
         statusCode: 200,

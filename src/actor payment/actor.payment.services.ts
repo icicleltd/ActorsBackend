@@ -363,7 +363,7 @@ const paymentSubmitted = async (payload: IPaymentSubmittedPayload) => {
             }),
             method,
             status: "pending",
-            recordedVia:"notify"
+            recordedVia: "notify",
           },
         ],
         { session },
@@ -618,6 +618,8 @@ interface ActorPaymentStatusQuery {
   sortOrder: 1 | -1;
   skip: number;
   year?: number;
+  lifeTime: boolean;
+  passedAway: boolean;
 }
 interface YearlyActorPaymentStatusQuery {
   search?: string;
@@ -1114,6 +1116,8 @@ const actorPaymentHistory = async (query: ActorPaymentStatusQuery) => {
     sortOrder = -1,
     skip = 0,
     year,
+    lifeTime,
+    passedAway,
   } = query;
 
   if (filter && !["unpaid", "needVerified", "paid", "all"].includes(filter)) {
@@ -1122,13 +1126,26 @@ const actorPaymentHistory = async (query: ActorPaymentStatusQuery) => {
       "Invalid filter value. Must be 'unpaid', 'needVerified', 'all', or 'paid'.",
     );
   }
+  if (lifeTime && typeof lifeTime !== "boolean")
+    throw new AppError(400, "Only allow boolean");
+  if (passedAway && typeof passedAway !== "boolean")
+    throw new AppError(400, "Only allow boolean");
   if ((filter === "paid" || filter === "unpaid") && !year) {
     throw new AppError(400, `Year is required for '${filter}' filter.`);
   }
 
+  const excludeRanks: string[] = [];
+  if (!lifeTime) excludeRanks.push("lifeTime");
+  if (!passedAway) excludeRanks.push("pastWay");
+
+  const baseMatch: Record<string, unknown> = { isActive: true };
+  if (excludeRanks.length > 0) {
+    baseMatch["rankHistory.rank"] = { $nin: excludeRanks };
+  }
+
   const pipeline: any[] = [
     // 1. Only active actors (adjust if you want all)
-    { $match: { isActive: true } },
+    { $match: baseMatch },
 
     // 2. Search by fullName or idNo
     ...(search
